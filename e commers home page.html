@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Exclusive Shop</title>
+<style>
+  /* Reset & base */
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    color: #222;
+    background: #fff;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  ul {
+    list-style: none;
+  }
+
+  /* Sale Banner */
+  .sale-banner {
+    background-color: #000;
+    color: #fff;
+    font-size: 14px;
+    padding: 6px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sale-banner .highlight {
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .sale-banner select {
+    background: transparent;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+  }
+  .sale-banner a {
+    color: #fff;
+    font-weight: bold;
+    margin-left: 10px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    padding: 20px 20px 20px 20px;
+    justify-content: space-between;
+    border-bottom: 1px solid #ddd;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 24px;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-weight: 500;
+  }
+  nav a {
+    color: #000;
+    padding-bottom: 4px;
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.3s ease;
+  }
+  nav a.active,
+  nav a:hover {
+    border-color: #000;
+  }
+
+  /* Search + icons */
+  .search-container {
+    position: relative;
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+  .search-container input {
+    padding: 8px 36px 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    width: 240px;
+  }
+  .search-container svg {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    fill: #666;
+    width: 16px;
+    height: 16px;
+  }
+
+  .header-icons {
+    display: flex;
+    gap: 20px;
+    cursor: pointer;
+    color: #666;
+  }
+  .header-icons svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Main container */
+  .main-content {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    flex-basis: 200px;
+    border-right: 1px solid #ddd;
+  }
+  .sidebar ul {
+    font-size: 16px;
+  }
+  .sidebar li {
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+  }
+  .sidebar li:hover {
+    color: #e74c3c;
+  }
+  .sidebar li span {
+    font-weight: 600;
+  }
+
+  /* Banner Slider */
+  .banner-slider {
+    flex-grow: 1;
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+  .banner-slide {
+    display: flex;
+    align-items: center;
+    background: #000;
+    color: #fff;
+    border-radius: 12px;
+    padding: 40px;
+  }
+  .banner-content {
+    flex: 1;
+  }
+  .banner-content svg {
+    width: 28px;
+    margin-bottom: 12px;
+  }
+  .banner-content h2 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  .banner-content p {
+    font-size: 18px;
+    margin-bottom: 14px;
+  }
+  .banner-content a {
+    display: inline-block;
+    color: #fff;
+    border: 1.5px solid #fff;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+  }
+  .banner-content a:hover {
+    background-color: #fff;
+    color: #000;
+  }
+  .banner-image img {
+    max-width: 320px;
+    border-radius: 12px;
+  }
+
+  /* Pagination dots */
+  .dots {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    background-color: #ddd;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .dot.active {
+    background-color: #e74c3c;
+  }
+
+  /* Section Titles */
+  section {
+    padding: 40px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  section h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  section .view-all {
+    float: right;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e74c3c;
+    cursor: pointer;
+  }
+  section .view-all:hover {
+    text-decoration: underline;
+  }
+  .clearfix::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+
+  /* Common Product Card */
+  .product-card {
+    width: 180px;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 14px;
+    margin: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+  }
+  .product-card:hover {
+    box-shadow: 0 4px 8px rgb(0 0 0 / 0.1);
+  }
+  .product-card img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .product-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .product-price {
+    font-weight: 700;
+    color: #e74c3c;
+    margin-bottom: 8px;
+  }
+  .product-old-price {
+    font-weight: 500;
+    font-size: 12px;
+    color: #999;
+    text-decoration: line-through;
+    margin-bottom: 5px;
+  }
+  .product-rating {
+    color: #f39c12;
+    font-size: 14px;
+  }
+
+  /* Flex container for multiple cards */
+  .flex-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* Category cards style */
+  .category-card {
+    flex: 1 1 120px;
+    max-width: 120px;
+    background: #f8f8f8;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  .category-card:hover {
+    background: #e74c3c;
+    color: white;
+  }
+  .category-card img {
+    max-width: 48px;
+    margin-bottom: 10px;
+  }
+  .category-card span {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* Black featured banner */
+  .featured-banner {
+    background-color: #111;
+    color: #fff;
+    border-radius: 16px;
+    padding: 40px 30px;
+    text-align: center;
+    margin: 40px 20px;
+  }
+  .featured-banner h3 {
+    margin-bottom: 12px;
+    font-size: 26px;
+  }
+  .featured-banner p {
+    font-size: 16px;
+    margin-bottom: 20px;
+  }
+  .featured-banner .icons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+  }
+  .featured-banner .icons svg {
+    width: 24px;
+    height: 24px;
+    fill: white;
+    cursor: pointer;
+    transition: fill 0.2s ease;
+  }
+  .featured-banner .icons svg:hover {
+    fill: #e74c3c;
+  }
+
+  /* Footer */
+  footer {
+    background-color: #000;
+    color: #999;
+    padding: 40px 20px;
+    font-size: 14px;
+    max-width: 1200px;
+    margin: 60px auto 0 auto;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  footer .footer-section {
+    flex-basis: 160px;
+    margin-bottom: 20px;
+  }
+  footer a {
+    color: #999;
+  }
+  footer a:hover {
+    color: #e74c3c;
+  }
+  footer h4 {
+    margin-bottom: 14px;
+    font-weight: 600;
+    color: white;
+  }
+
+  /* Responsive */
+  @media (max-width: 950px) {
+    .main-content {
+      flex-direction: column;
+    }
+    .sidebar {
+      flex-basis: auto;
+      border-right: none;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+    .banner-slider {
+      max-width: 100%;
+    }
+    .product-card {
+      width: 45%;
+    }
+  }
+  @media (max-width: 480px) {
+    nav {
+      display: none;
+    }
+    .search-container {
+      width: 100%;
+      margin: 0 0 12px 0;
+    }
+    header {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .product-card {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sale banner -->
+<div class="sale-banner">
+  <div>
+    Summer Sale For All Swim Suits And Free Express Delivery – OFF 50%! 
+    <a href="#">ShopNow</a>
+  </div>
+  <div>
+    <select aria-label="Language selection">
+      <option>English</option>
+      <option>French</option>
+    </select>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">Exclusive</div>
+
+  <nav>
+    <a href="#" class="active">Home</a>
+    <a href="#">Contact</a>
+    <a href="#">About</a>
+    <a href="#">Sign Up</a>
+  </nav>
+
+  <div class="search-container">
+    <input type="search" placeholder="What are you looking for?" aria-label="Search" />
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21.53 20.47l-4.8-4.8a7.453 7.453 0 0 0 1.67-4.67A7.52 7.52 0 1 0 8.9 17.4a7.45 7.45 0 0 0 4.67-1.67l4.8 4.8a.75.75 0 0 0 1.06-1.06ZM5.75 10a4.25 4.25 0 1 1 8.5 0 4.25 4.25 0 0 1-8.5 0Z"/></svg>
+  </div>
+
+  <div class="header-icons" aria-label="User actions">
+    <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5Z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="m7 18 1.5-9h7L17 18H7Zm10-16H7a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2a3 3 0 0 0-3-3Zm-5 14a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z"/></svg>
+  </div>
+</header>
+
+<!-- Main content -->
+<div class="main-content">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <ul>
+      <li>Woman’s Fashion <span>›</span></li>
+      <li>Men’s Fashion <span>›</span></li>
+      <li>Electronics</li>
+      <li>Home & Lifestyle</li>
+      <li>Medicine</li>
+      <li>Sports & Outdoor</li>
+      <li>Baby’s & Toys</li>
+      <li>Groceries & Pets</li>
+      <li>Health & Beauty</li>
+    </ul>
+  </aside>
+
+  <!-- Banner Slider -->
+  <div class="banner-slider" aria-label="Promotional banner">
+    <div class="banner-slide">
+      <div class="banner-content">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" width="28" height="28">
+          <path d="M7 2a5 5 0 0 0 0 10 5 5 0 0 0 0-10zM12 3v6l4 0 0-6-4 0z"/>
+        </svg>
+        <h2>Up to 10%<br/>off Voucher</h2>
+        <a href="#">Shop Now →</a>
+      </div>
+      <div class="banner-image">
+        <img src="6a0120a5580826970c02e860fdb703200d-800wi.jpd.jpg" alt="iPhone 17 Series" />
+      </div>
+    </div>
+    <div class="dots" role="tablist" aria-label="Banner navigation">
+      <div class="dot active" role="tab" tabindex="0" aria-selected="true"></div>
+      <div class="dot" role="tab" tabindex="-1"></div>
+      <div class="dot" role="tab" tabindex="-1"></div>
+      <div class="dot" role="tab" tabindex="-1"></div>
+      <div class="dot" role="tab" tabindex="-1"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Flash Deals -->
+<section aria-labelledby="flash-deals-title">
+  <div class="clearfix">
+    <h3 id="flash-deals-title">Flash Deals</h3>
+    <span class="view-all" role="link" tabindex="0">View All</span>
+  </div>
+  <div class="flex-wrap">
+    <div class="product-card" tabindex="0">
+      <img src="i p im.jpd2.png" alt="Product 1" />
+      <div class="product-title">Iphone mak book</div>
+      <div class="product-price">$29.99</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="gpcfs.jpd.png" alt="Product 2" />
+      <div class="product-title">Gaming pc full setup</div>
+      <div class="product-price">$49.99</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="glp.jpd.png" alt="Product 3" />
+      <div class="product-title">Gaming laptop</div>
+      <div class="product-price">$12.99</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="gm.jpd.png" alt="Product 4" />
+      <div class="product-title">Gaming mouse</div>
+      <div class="product-price">$59.99</div>
+    </div>
+  </div>
+  <div class="product-card" tabindex="0">
+      <img src="hp.hpd.png" alt="Product 4" />
+      <div class="product-title">Head phones</div>
+      <div class="product-price">$65.99</div>
+    </div>
+  </div>
+</section>
+
+<!-- Browse By Category -->
+<section aria-labelledby="browse-category-title">
+  <div class="clearfix">
+    <h3 id="browse-category-title">Browse By Category</h3>
+    <span class="view-all" role="link" tabindex="0">View All</span>
+  </div>
+  <div class="flex-wrap" style="max-width:600px; margin:auto; justify-content:center;">
+    <div class="category-card" tabindex="0">
+      <img src="makeup-cosmetics.jpd.webp" alt="Woman’s Fashion" />
+      <span>Woman’s Fashion products 👗</span>
+    </div>
+    <div class="category-card" tabindex="0">
+      <img src="bf.jpd.png" alt="Men’s Fashion" />
+      <span>Men’s Fashion products 👕</span>
+    </div>
+    <div class="category-card" tabindex="0">
+      <img src="ep.jpd.png" alt="Electronic products" />
+      <span>Electronic products 🤖</span>
+    </div>
+    <div class="category-card" tabindex="0">
+      <img src="h ls.jpd.png" alt="Home & Lifestyle" />
+      <span>Home & Lifestyle products 🏠</span>
+    </div>
+  </div>
+</section>
+
+<!-- Best Selling Products -->
+<section aria-labelledby="best-selling-title">
+  <div class="clearfix">
+    <h3 id="best-selling-title">Best Selling Products</h3>
+  </div>
+  <div class="flex-wrap" style="max-width: 900px; margin:auto;">
+    <div class="product-card" tabindex="0">
+      <img src="jk.jpd.png" alt="Jacket" />
+      <div class="product-title">Black Jacket</div>
+      <div class="product-price">$49.99</div>
+      <div class="product-old-price">$69.99</div>
+      <div class="product-rating">★★★★☆</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="cbp.jpd.png" alt="Backpack" />
+      <div class="product-title">Casual Backpack</div>
+      <div class="product-price">$35.00</div>
+      <div class="product-old-price">$49.99</div>
+      <div class="product-rating">★★★☆☆</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="wt.jpd.png" alt="Wooden Table" />
+      <div class="product-title">Wooden Table</div>
+      <div class="product-price">$120.00</div>
+      <div class="product-old-price">$140.99</div>
+      <div class="product-rating">★★★☆☆</div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Black Banner -->
+<section>
+  <div class="featured-banner" role="banner" aria-label="Enhance Your Music Experience">
+    <h3>Enhance Your Music Experience</h3>
+    <p>Experience premium sound quality with our latest wireless speakers.</p>
+    <div class="icons" aria-label="Social media icons">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M22.46 6c-.77.35-1.5.6-2.32.7a4.12 4.12 0 0 0 1.8-2.25 8.39 8.39 0 0 1-2.62 1 4.17 4.17 0 0 0-7.13 3.8A12.05 12.05 0 0 1 3 5.27 4.15 4.15 0 0 0 4.3 10a4.09 4.09 0 0 1-1.88-.52v.05c0 1.92 1.37 3.5 3.13 3.86a4.21 4.21 0 0 1-1.87.07 4.17 4.17 0 0 0 3.89 2.9 8.38 8.38 0 0 1-5.18 1.8A8.6 8.6 0 0 1 2 18c3.32 2.14 7.27 3.41 11.5 3.44a13.81 13.81 0 0 0 12.77-13.49c0-0.21-.01-.42-.02-.63A9.56 9.56 0 0 0 22.46 6z"/></svg>
+      <svg viewBox="0 0 24 24" fill="white"><path d="M19.8 3H4.2A1.2 1.2 0 0 0 3 4.2v15.6A1.2 1.2 0 0 0 4.2 21h15.6A1.2 1.2 0 0 0 21 19.8V4.2A1.2 1.2 0 0 0 19.8 3Zm-7.8 14a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10" fill="none" stroke="white" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="white"/></svg>
+      <svg viewBox="0 0 24 24" fill="white"><path d="M22 2L7 14l-5-5v5h5l15-15h-5Z"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- Explore Our Products -->
+<section aria-labelledby="explore-products-title">
+  <div class="clearfix">
+    <h3 id="explore-products-title">Explore Our Products</h3>
+  </div>
+  <div class="flex-wrap" style="max-width: 1000px; margin:auto; justify-content:center;">
+    <div class="product-card" tabindex="0">
+      <img src="cim.jpd.png" alt="DSLR Camera" />
+      <div class="product-title">DSLR Camera</div>
+      <div class="product-price">$499.99</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="kbim.jpd.png" alt="Mechanical Keyboard" />
+      <div class="product-title">Mechanical Keyboard</div>
+      <div class="product-price">$89.99</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="c.jpd.png" alt="Game Controller" />
+      <div class="product-title">Game Controller</div>
+      <div class="product-price">$39.99</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="sw.jpd.png" alt="Smart Watch" />
+      <div class="product-title">Smart Watch</div>
+      <div class="product-price">$139.99</div>
+    </div>
+    <div class="product-card" tabindex="0">
+      <img src="wj.jpd.png" alt="Winter Jacket" />
+      <div class="product-title">Winter Jacket</div>
+      <div class="product-price">$79.99</div>
+    </div>
+  </div>
+</section>
+
+<!-- New Arrival -->
+<section aria-labelledby="new-arrival-title" style="background:#f5f5f5; padding: 40px 20px;">
+  <div class="clearfix">
+    <h3 id="new-arrival-title">New Arrival</h3>
+  </div>
+  <div class="flex-wrap" style="max-width: 900px; margin:auto; justify-content:center;">
+    <div class="product-card" tabindex="0" style="max-width: 280px;">
+      <img src="gc.jpd.png" alt="Game Console" />
+      <div class="product-title">Game Console</div>
+      <div class="product-price">$399.00</div>
+      <div class="product-old-price">$499.00</div>
+    </div>
+    <div class="product-card" tabindex="0" style="max-width: 280px;">
+      <img src="hp.hpd.png" alt="Wireless Headphones" />
+      <div class="product-title">Wireless Headphones</div>
+      <div class="product-price">$149.00</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-section">
+    <h4>About</h4>
+    <a href="#">Company Info</a><br />
+    <a href="#">Careers</a><br />
+    <a href="#">Press</a>
+  </div>
+  <div class="footer-section">
+    <h4>Support</h4>
+    <a href="#">Help Center</a><br />
+    <a href="#">Returns</a><br />
+    <a href="#">Product Recalls</a>
+  </div>
+  <div class="footer-section">
+    <h4>Legal</h4>
+    <a href="#">Terms of Service</a><br />
+    <a href="#">Privacy Policy</a><br />
+    <a href="#">Cookie Policy</a>
+  </div>
+  <div class="footer-section">
+    <h4>Connect</h4>
+    <a href="#">Contact Us</a><br />
+    <a href="#">Newsletter</a><br />
+    <a href="#">Sustainability</a>
+  </div>
+</footer>
+
+
+</body>
+</html>
+
+
+<!-- FOOTER -->
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>&copy; <span id="year"></span> Shopping-Website</div>
+      <div class="muted">Made by ❤️Shaban❤️Wajid❤️</div>
+    </div>
+  </footer>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div>&copy; <span id="year"></span> Shopping-Website</div>
+    
+    <!-- Social icons -->
+    <div style="display:flex;gap:14px;align-items:center">
+      <!-- Facebook -->
+      <a href="https://facebook.com" target="_blank" aria-label="Facebook">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#9aa4b2"><path d="M22 12a10 10 0 1 0-11.5 9.9v-7h-2v-3h2v-2.3c0-2 1.2-3.1 3-3.1.9 0 1.8.1 1.8.1v2h-1c-1 0-1.3.6-1.3 1.2V12h2.2l-.4 3h-1.8v7A10 10 0 0 0 22 12z"/></svg>
+      </a>
+      <!-- Instagram -->
+      <a href="https://instagram.com" target="_blank" aria-label="Instagram">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#9aa4b2"><path d="M7 2C4.2 2 2 4.2 2 7v10c0 2.8 2.2 5 5 5h10c2.8 0 5-2.2 5-5V7c0-2.8-2.2-5-5-5H7zm0 2h10c1.7 0 3 1.3 3 3v10c0 1.7-1.3 3-3 3H7c-1.7 0-3-1.3-3-3V7c0-1.7 1.3-3 3-3zm5 3.3A5.7 5.7 0 1 0 17.7 12 5.7 5.7 0 0 0 12 7.3zm0 2A3.7 3.7 0 1 1 8.3 13 3.7 3.7 0 0 1 12 9.3zm4.8-3.6a1.2 1.2 0 1 0 1.2 1.2c0-.6-.5-1.2-1.2-1.2z"/></svg>
+      </a>
+      <!-- TikTok -->
+      <a href="https://tiktok.com" target="_blank" aria-label="TikTok">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#9aa4b2"><path d="M12.5 2h3c.2 1.5 1.1 2.9 2.4 3.7.8.5 1.7.8 2.6.9v3.2a7.5 7.5 0 0 1-5-1.6v7.5c0 2.6-1.6 5-4 5.9-2.3.9-5.1.4-6.9-1.4-1.8-1.8-2.4-4.6-1.4-6.9 1-2.4 3.3-4 5.9-4v3.2c-.7 0-1.4.3-1.9.8a2.7 2.7 0 0 0 0 3.8 2.7 2.7 0 0 0 3.8 0c.5-.5.8-1.2.8-1.9V2z"/></svg>
+      </a>
+    </div>
+  </footer>
